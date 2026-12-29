@@ -1,0 +1,438 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=26mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks,bookmarks=false]{hyperref}
+\setlength{\emergencystretch}{2em}
+\newcommand{\C}{\mathbb C}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\Res}{\operatorname{Res}}
+\newcommand{\PP}{\mathcal P}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{prop}[theorem]{Proposition}
+\newtheorem{cor}[theorem]{Corollary}
+\title{Factor membership from Laurent prefixes\\
+with partial information on the factor degrees}
+\author{Pengcheng Chen}\date{30 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Suppose a squarefree monic polynomial over $\C[S]$ splits at infinity
+with pole orders bounded by $H$. For any prescribed collection of
+possible partitions into irreducible factor degrees, we determine the
+sharp uniform prefix depth for assigning labelled branches to their
+monic factors. For a reducible profile the answer depends only on the
+product of the two largest degrees. We recover the factors by linear
+systems on individual labels, without enumerating root subsets or
+factoring a reconstructed polynomial. We also separate the costs of
+deciding reducibility and returning unnamed blocks.
+\end{abstract}
+
+\section{Observations and costs}
+Let $t=S^{-1}$, $d\ge2$, $H\ge1$ integers. The unknown input is
+\[
+ f(S,z)=\prod_{i=1}^d(z-x_i)\in\C[S,z],\qquad
+ x_i\in\C((t)),\quad \ord_t x_i\ge-H ,
+\]
+where the $x_i$ are distinct. We use $\ord_t 0=+\infty$.
+The labels are fixed and arbitrary. At an integer depth $L\in\Z_{\ge0}$ one knows
+$y_i=\sum_{j=-H}^L [t^j]x_i\,t^j$ for every label. The same prefix
+can occur more than once. No coefficients of $f$ are given.
+Labels carry no information about later coefficients. In particular,
+two completions may assign different branches to the same label
+when the observed prefixes coincide. In the unnamed partition one
+forgets only the names of the blocks. Labels with tied prefixes
+remain distinct. For the decision problem the multiset retains
+multiplicities but carries no labels.
+By integrality, the monic irreducible factors over $\C(S)$ belong
+to $\C[S,z]$.
+
+A \emph{profile} $\lambda=(a_1\ge\cdots\ge a_q)$ lists their
+$z$-degrees. We are given only a nonempty set $\PP$ of allowed
+profiles of $d$. It is promised that the true profile belongs to it.
+Define
+\[
+ M(\lambda)=
+ \begin{cases}
+ d & q=1,\\
+ a_1 a_2 & q\ge2,
+ \end{cases}
+ \qquad M=\max_{\lambda\in\PP} M(\lambda).
+\]
+The costs below count the last Laurent exponent read, not the
+number of coefficients. Depth zero includes the constant terms.
+A constant answer requires no observations at all.
+
+\begin{theorem}\label{main}
+The sharp uniform depth for outputting the actual monic irreducible
+factor of every label is
+\[
+                        L=(M-1)H.
+\]
+For just the partition of the labels into unnamed blocks, the same
+formula holds except for either singleton promise
+$\PP=\{(d)\}$ or $\PP=\{(1,\ldots,1)\}$, when the answer is fixed.
+If the promise permits both irreducible and reducible inputs, the
+sharp depth for the single decision of reducibility is $(d-1)H$,
+even from the unlabelled multiset. Otherwise that decision is fixed.
+The nontrivial lower bounds hold already for polynomials with integral
+coefficients and real Laurent branches.
+\end{theorem}
+
+For example, in degree six the costs for actual labelled factors are
+\[
+\begin{array}{c|ccccc}
+ \lambda&(5,1)&(4,2)&(3,3)&(3,2,1)&(2,2,2)\\ \hline
+ L/H &4&7&8&5&3 .
+\end{array}
+\]
+In particular, knowing just the number $q\ge2$ of factors yields
+$L/H=\lfloor(d-q+2)^2/4\rfloor-1$. Leave $q-2$ singletons and
+balance the two remaining degrees to attain the maximum. With only
+a positive integral cap $h<d$ on every degree one gets
+$L/H=\min(h^2,\lfloor d^2/4\rfloor)-1$. Use two parts of size $h$
+when $2h\le d$, filling the rest with ones, and a balanced pair
+otherwise.
+
+Without any promise the formula becomes
+$H\max(d-1,\lfloor d^2/4\rfloor-1)$, as in the working
+note~\cite{Membership}. We use its two-factor extremizers below.
+Searching for the smallest remaining factor yields the
+profile-dependent upper bound. We include the proofs of the
+bounds and the extremal constructions in full.
+We also give an explicit pair of integer inputs for every mixed
+promise. The algorithm is given a sufficient depth. It assumes the promise
+and leaves open the optimal depth for reconstructing $f$ alone
+under an arbitrary promise. For example, swapping two tied labels
+preserves $f$ even when it changes the answer to the membership
+problem.
+
+For related recombination problems with a given bivariate polynomial
+see Lecerf~\cite{Lec} and Weimann~\cite{Wei}. Here $f$ is unavailable
+and two different labels may have identical input strings. The
+depth problem concerns what is determined by those strings.
+
+\section{A linear search using individual labels}
+For a trial degree $s$ consider
+\[
+ g(S,z)=z^s+\sum_{j=1}^s b_j(S)z^{s-j},\qquad \deg_S b_j\le jH.
+\]
+Every true degree-$s$ monic factor has these bounds by elementary
+symmetric functions. Say that $g$ \emph{matches} label $i$ when
+\begin{equation}\label{test}
+            \ord_t g(S,y_i)\ \ge\ L+1-(s-1)H .
+\end{equation}
+This criterion is unchanged if $y_i$ is replaced by $x_i$, since
+factoring a difference of powers gives the same order bound for
+$g(S,x_i)-g(S,y_i)$. In particular a true factor matches all its own
+labels. For one given label this is an affine linear system on
+$\sum_{j=1}^s(jH+1)$ coefficients, with $L+H+1$ rows obtained by
+setting the coefficients from $-sH$ to $L-(s-1)H$ equal to zero.
+Equivalently, with $Y_i=t^H y_i$, test
+$t^{sH}g(t^{-1},t^{-H}Y_i)\equiv0\pmod{t^{L+H+1}}$.
+
+\begin{lemma}\label{res}
+Let $F$ be a true irreducible factor of degree $a$. If $g$ matches
+at least $u$ labels of $F$ and
+\[
+                   u(L+H+1)>asH,
+\]
+then $F$ divides $g$.
+\end{lemma}
+\begin{proof}
+In $\Res_z(F,g)$ the matched terms have order at least
+$L+1-(s-1)H$, while the others have order at least $-sH$.
+Their product has order at least $u(L+H+1)-asH>0$.
+A polynomial in $S$ cannot have strictly positive order at infinity
+unless it vanishes. Irreducibility gives the assertion.
+\end{proof}
+
+Assume $L\ge(M-1)H$ and let $R$ initially contain all labels. Maintain
+that $R$ is a union of whole true factors. At each stage put $n=|R|$.
+\begin{enumerate}
+\item For $s=1,\ldots,n-1$ in order, test \eqref{test} separately
+for the labels of $R$. At the first solvable system take any solution
+$g$. Let $J$ be all its matches in $R$.
+\item If such a solution was found and $|J|\ge s$, output $g$ on
+$J$, remove $J$ and restart. If $|J|<s$, stop the search immediately without
+trying another solution. In this case or if no
+system was solvable, output the polynomial part in $S$ of
+$\prod_{i\in R}(z-y_i)$ on all remaining labels and stop.
+\end{enumerate}
+
+\begin{proof}[Proof of the upper bound]
+If at least two factors remain, let $b$ be their smallest degree.
+For every remaining factor of degree $a$ and $s\le b$, we have
+$as\le a_1a_2\le M$ for the original profile. Indeed there is
+another remaining block of degree at least $b$. Thus even one match
+forces divisibility by that factor, by Lemma~\ref{res}. No smaller
+$s$ can occur, and a true factor of degree $b$ supplies a solution.
+At $s=b$ every chosen solution must equal a true factor by monicity.
+It matches exactly that block, since a different block would force a
+second divisor. This proves the invariant and the removal step.
+
+Now suppose just one factor remains. Its degree $n$ is at most
+$M$, by the single-block definition for an irreducible input and
+by $n\le a_1\le a_1a_2$ otherwise. For $s<n$ a trial matching
+one label cannot match $s$ labels. Lemma~\ref{res} with $a=n$
+and $u=s$ would imply divisibility by a larger factor. This proves that the stopping rule is correct, including when
+$n=1$ and the search range is empty. Now $L\ge(n-1)H$ determines the remaining
+factor. Indeed each unread term in any coefficient of the product
+has order at least $L+1-(n-1)H>0$. The polynomial part takes all
+terms of order at most zero. This proves reconstruction also for a
+single irreducible input.
+
+The system for a fixed $(i,s)$ never changes during the search.
+Remembering its first solution or its inconsistency gives at most
+$d(d-1)$ distinct linear systems. All the tests and products take
+polynomially many exact field operations and equality tests in
+$d,H$ at the stated depth. This makes no bit-complexity claim.
+Computing $M$ from a supplied list separately requires reading it.
+
+For the decision alone, as in \cite{Decision}, the same product
+argument at depth $(d-1)H$ recovers $f$ from the multiset. Hence
+reducibility is determined.
+\end{proof}
+
+\paragraph{Why the match count is needed.}
+For any $s\ge2$ put $n=d=s+1$, $X=S^H$ and
+\[
+ B=\prod_{i=1}^{s-1}(z-iX),\qquad
+ g=zB+1,\qquad f=(z-(s+1)X)g+B .
+\]
+The scaled roots $t^Hz$ have the distinct initial values
+$0,1,\ldots,s-1,s+1$. In the scaled equation the perturbations
+start at order at least $2H$, so each root in $z$ differs from
+its centre by $O(t^H)$. A polynomial root would therefore be
+its centre. At $0$ the value is
+$-(s+1)X+(-1)^{s-1}(s-1)!X^{s-1}\ne0$, also for $s=2$.
+At the other centres the values are $(i-s-1)X$ for $1\le i<s$
+and $B((s+1)X)$ at the last centre, all nonzero.
+Thus no factor is linear. If two nonconstant factors existed, one would miss the
+slope $1$. Its value at $X$ would have degree at least $2H$,
+whereas $f(S,X)=-sX$. This proves irreducibility.
+
+At the sharp depth $L=sH$ for this input, the false trial $g$
+matches all $s-1$ branches with slopes $1,\ldots,s-1$. Indeed
+at any such root $z$ of $f$,
+\[
+ B=-\frac{z-(s+1)X}{z(z-(s+1)X)+1},\qquad
+ g=\frac{1}{z(z-(s+1)X)+1}.
+\]
+Thus $\ord_t g=2H\ge H+1$, and the resultant lemma forbids a
+further match. For $s=2$ this is a first solvable trial, since
+a linear match is impossible by Lemma~\ref{res}. For larger $s$
+the example concerns the trial itself, irrespective of earlier
+solutions.
+
+\paragraph{An optional decision algorithm.}
+After recovering $f$, one can count its factors by the standard
+constant-residue test \cite{Lec,Wei}. For completeness take all
+$G$ of $z$-degree below $d$ and $S$-degree at most $(d-1)H$.
+Solve the homogeneous linear system
+\[
+  f_z(f_zG_S-f_SG_z)-(f_z f_{Sz}-f_S f_{zz})G
+  \equiv 0 \pmod f .
+\]
+The dimension equals the number of factors. In fact, at any root
+$x_i$, division of the left side by $f_z^3$ gives the derivative
+in $S$ of $G(S,x_i)/f_z(S,x_i)$. The constants of
+$\C((t))$ under $-t^2\,d/dt$ are $\C$. A constant residue on
+one root of a factor $F$ implies $F\mid G-c_F f_z$, so the same
+constant works throughout the block. Conversely the polynomials
+$(f/F)F_z$ satisfy the degree bounds and realize the individual
+block indicators as residues. Evaluation is injective in degree
+below $d$, proving the dimension assertion. Monic division in $z$
+and linear algebra suffice.
+
+\section{Sharp examples with a prescribed profile}
+For a nonempty finite set $I$ of distinct integers put
+\[
+            F_{I,C}(S,z)=\prod_{i\in I}(z-iS^H)+C,
+                         \qquad 0\ne C\in\Z.
+\]
+It is irreducible. A proper monic factor would take nonzero constant
+values at the centres. Any two such values differ by a multiple of
+$S^H$ and so are equal. Subtracting the common value gives too many
+distinct roots for its degree. For a singleton the factor is linear.
+The change $y=t^H z$ gives a simple initial root at each $i$,
+so all Laurent expansions are real. We use simple-root lifting
+throughout. Each successive coefficient is determined linearly with
+multiplier equal to the derivative of the initial polynomial.
+
+\begin{prop}\label{mixed}
+Given any reducible profile $\lambda$, there is an input of profile
+$\lambda$ and an irreducible input whose corresponding roots first
+differ at depth $(d-1)H$. The polynomials can be chosen over
+$\Z[S]$ with all Laurent coefficients integral.
+\end{prop}
+\begin{proof}
+Fix $d$ integer slopes $u_1=0$ and $u_i=4^{i-2}$ for $2\le i\le d$.
+Put
+\[
+ D_i=\prod_{j\ne i}(u_i-u_j),\qquad
+ N=\operatorname{lcm}_{1\le i\le d}D_i^2,\qquad
+ K=1+\sum_{i=1}^d |N/D_i|.
+\]
+Split the slopes into disjoint sets $I_j$ of the prescribed sizes.
+Use $F=\prod_j F_{I_j,KN}$ and $F+N$. The first has the prescribed
+profile by the centre argument and distinct slopes.
+
+First, no nonempty subset of $N/D_2,\ldots,N/D_d$ sums to zero.
+Indeed, for $2\le i<d$ the ratio $|D_{i+1}/D_i|$ is
+\[
+ \prod_{j<i}\frac{u_{i+1}-u_j}{u_i-u_j}
+ \prod_{j>i+1}\frac{u_j-u_{i+1}}{u_j-u_i}
+ \ \ge\ 4\left(1-\sum_{a\ge1}4^{-a}\right)>2.
+\]
+The first product contains the factor $4$ at $j=1$. The second
+is bounded below by the product of $1-4^{-(j-i-1)}$ over its
+indices, which is at least one minus the sum of the subtracted
+terms. The first selected summand in absolute-value order thus
+dominates the entire remaining tail. Each nonempty subset sum has
+absolute value strictly less than $K$.
+
+In the scaled equation $t^{dH}F(t^{-1},t^{-H}y)=0$, substitute
+$y=u_i+D_i v$ and divide by $D_i^2$. The unperturbed product of
+the $y-u_j$ becomes $v$ plus higher powers with integer
+coefficients. Every other term after division has integer
+coefficients divisible by $K$ and positive $t$-order. The solution
+$v(0)=0$ has integral coefficients, all divisible by $K$, by
+successive lifting. The same argument for $F+N$ adds the integral
+term $(N/D_i^2)t^{dH}$. Its scaled branches remain integral and
+the first change in each full scaled root $\xi_i=t^H x_i$ is
+\[
+                   -(N/D_i)t^{dH}.
+\]
+This gives exactly the claimed depth back in $z$.
+
+If $F+N$ were reducible, one proper monic factor would use a
+nonempty subset of slopes omitting $u_1$. The sum of its scaled
+roots is $t^H$ times a polynomial in $t^{-1}$, so its coefficient
+of $t^{dH}$ is zero. Modulo $K$ that coefficient equals the
+negative of the corresponding subset sum of $N/D_i$, impossible.
+This proves irreducibility over $\C(S)$, including $d=2$.
+\end{proof}
+
+\begin{proof}[Completion of Theorem~\ref{main}]
+For the irreducible profile alone, two distinct nonzero choices
+of $C$ in $F_{I,C}$ with $|I|=d$ show sharpness for the actual
+factor. At slope $i$ the coefficient of $t^{(d-1)H}$ is
+$-C/\prod_{j\in I\setminus\{i\}}(i-j)$, with all earlier terms
+independent of $C$.
+The unnamed partition is then fixed. If the promise admits both types,
+Proposition~\ref{mixed} gives the decision obstruction and the same
+obstruction for the partition, regardless of which reducible profile
+is allowed.
+
+For a reducible profile with largest degrees $l\ge k\ge2$, use
+the extremal contact construction of \cite{Membership}. We make
+the parameter choice explicit. With $y=t^H z$, set
+\[
+ A=\prod_{i=0}^{k-1}(y-i),\qquad B=\prod_{i=k}^{l-1}(y-i),
+ \qquad \epsilon=(4l)^{-l}
+\]
+with the empty product equal to one, and put
+\[
+ G=A(y)+t^{kH},\qquad
+ W=(B(y)G+\epsilon y^l)/(1+\epsilon).
+\]
+The polynomials $g=t^{-kH}G$, $w=t^{-lH}W$ are monic over $\mathbb Q[S]$.
+The two initial polynomials have simple real roots and only zero
+in common. Indeed, at the endpoints of each interval
+$[i-1/3,i+1/3]$, $0\le i<l$, the magnitude of $AB$ is at least
+$3^{-l}$ and that of $\epsilon y^l$ is at most $4^{-l}$.
+The sign changes give $l$ distinct roots. At any root of $A$
+the perturbation vanishes only for $y=0$.
+The small root of $G$ has order $kH$, so evaluating
+$W$ at it gives order $klH$. All other roots of $W$ have nonzero
+constant term. The two small roots in $z$ therefore have contact
+$(kl-1)H$. The polynomials are coprime since a common root would give
+$y=0$ and $G(0)\ne0$. For the irreducible factors containing these
+roots, let their degrees be $a,b$. All other differences have order
+at least $-H$. The resultant has order at least
+$(kl-1)H-(ab-1)H$, so $ab\ge kl$. Thus $g,w$ themselves are
+irreducible. This pair also shows why strict inequality in
+Lemma~\ref{res} matters. At $L=(kl-1)H-1$ the trial $w$ matches
+the small branch of $g$, but $L+H+1=klH$ and $g\nmid w$.
+
+When $k=1<l$, take $g=z$ and $w=F_{I,1}$ with $|I|=l$ and $0\in I$.
+The branch near zero has order $(l-1)H$, again the required contact.
+In both constructions append factors $F_{I,1}$ of the remaining
+degrees using integer slopes avoiding all previous initial roots.
+For a common positive denominator $N$, replacing each degree-$a$
+factor $p$ by $N^a p(S,z/N)$ clears the rational polynomial
+coefficients and preserves reality, orders and irreducibility.
+Below the claimed depth the two small labels can be exchanged
+without changing the observations. A third label in a nonsingleton
+block changes which of the exchanged labels it shares a block
+with, so even the unnamed partition changes.
+Finally for all singleton blocks, depth zero reads each polynomial
+root in full. The partition needs no data. Constant terms can vary
+without changing any strictly negative powers of $t$.
+
+For clarity, take a profile attaining $M$. If it is reducible
+with a nonsingleton block, the label exchange proves both lower
+bounds. An all-singleton maximizer forces a singleton promise.
+If the single-block profile attains $M$, varying $C$ proves the
+factor lower bound, and either the partition is fixed or the mixed
+construction proves its lower bound. The decision lower bound
+always uses the mixed construction when both answers are possible,
+independently of which profile attains $M$.
+\end{proof}
+
+\paragraph{An integral degree-six example.}
+We give the example of~\cite{Membership}.
+Let $X=S^H$, $C=7200$ and take
+\[
+ g=z(z-3X)(z-4X)+C,\qquad
+ w=z(z-2X)(z-12X)+2C=2g-z^3.
+\]
+Both cubics are irreducible by the centre argument and are distinct.
+After scaling, the derivatives at their initial roots in the indicated
+order are $12,-3,4$ and $24,-20,120$. Their squares divide $C$ and
+$2C$, respectively. The derivative-one lift in Proposition~\ref{mixed},
+applied separately to each cubic, thus gives integral Laurent coefficients
+on all six branches. Write $x,u$ for the respective branches of slope
+zero. Both start with $-600t^{2H}$. Since $w(S,x)=-x^3$ and the product
+of the other two linear factors of $w$ at $x$ starts with $24t^{-2H}$,
+\[
+ x-u=9{,}000{,}000t^{8H}+O(t^{8H+1}).
+\]
+Swapping these two labels forces depth $8H$ even under the sole
+profile $(3,3)$. Under that promise reducibility is fixed. With no
+profile restriction the decision depth is $5H$, while membership
+still requires $8H$.
+\paragraph{Scope.}
+The linear systems use the individual prefixes, including the labels.
+The result for the sole yes/no question uses only their multiset.
+The integral Laurent assertion in Proposition~\ref{mixed} concerns
+the decision obstruction. For the general maximal-contact construction
+we claim integral polynomial coefficients and real Laurent branches.
+The stronger integrality of every series coefficient is a separate issue.
+
+\section*{AI-use disclosure}
+This manuscript was primarily generated with the assistance of AI. Independent human verification is not claimed.
+
+\begin{thebibliography}{9}
+\small\raggedright
+\bibitem{Lec}
+G.~Lecerf,
+\href{https://doi.org/10.1007/s00200-010-0121-5}{\emph{New recombination algorithms for bivariate polynomial factorization based on Hensel lifting}},
+Appl. Algebra Engrg. Comm. Comput. \textbf{21} (2010), 151--176.
+\bibitem{Wei}
+M.~Weimann,
+\href{https://doi.org/10.1007/s10208-016-9318-8}{\emph{Bivariate factorization using a critical fiber}},
+Found. Comput. Math. \textbf{17} (2017), 1219--1263.
+See also \href{https://arxiv.org/abs/1501.03011}{arXiv:1501.03011},
+Sections~2 and~5.
+\bibitem{Membership}
+\emph{How far must a Laurent branch be read to know its factor?},
+working note L02, Sections~2--4.
+\bibitem{Decision}
+\emph{Sharp Laurent precision for recognizing reducibility},
+working note L01.
+\end{thebibliography}
+\end{document}
